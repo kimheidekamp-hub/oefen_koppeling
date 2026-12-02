@@ -1,0 +1,21 @@
+name: sync
+on:
+  schedule:
+    - cron: "*/15 * * * *"   # elk kwartier (GitHub kan wat later starten)
+  workflow_dispatch:          # ook met de hand te starten
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests supabase python-dotenv
+      - run: python sync.py
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN_SYNC }}
+          GH_REPO: ${{ vars.GH_REPO }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
